@@ -1,0 +1,13 @@
+{
+  "name": "lambda-demo",
+  "version": "1.0.0",
+  "main": "build/script.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/script.js",
+    "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

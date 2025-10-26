@@ -1,0 +1,17 @@
+type Author {
+    id: ID!
+    name: String!
+    books: [Book] @hasInverse(field: author)
+    totalBooks: Int @lambda
+}
+
+type Book {
+    id: ID!
+    title: String!
+    rating: Float
+    author: Author
+}
+
+type Query {
+    booksByRating(minRating: Float!): [Book] @lambda
+}
