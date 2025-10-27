@@ -1,9 +1,3 @@
-version: "2"
-
-networks:
-  DGRAPH_DEV:
-    driver: bridge
-
 services:
   zero:
     image: dgraph/dgraph:v22.0.2
@@ -17,9 +11,12 @@ services:
     networks:
       - DGRAPH_DEV
     command: dgraph zero --my=zero:5080
+
   alpha:
     image: dgraph/dgraph:v22.0.2
     container_name: "alpha-dgraph"
+    depends_on:
+      - zero
     volumes:
       - ./dgraph_data/alpha:/dgraph
     ports:
@@ -30,9 +27,12 @@ services:
     networks:
       - DGRAPH_DEV
     command: dgraph alpha --my=alpha:7080 --zero=zero:5080 --security whitelist=0.0.0.0/0 --graphql "debug=true;introspection=true;extensions=true;lambda-url=http://dgraph_lambda:8686/graphql-worker;"
+
   dgraph_lambda:
     image: dgraph/dgraph-lambda:v1.4.1
     container_name: dgraph_lambda
+    depends_on:
+      - alpha
     ports:
       - "8686:8686"
     environment:
@@ -45,5 +45,9 @@ services:
   ratel:
     image: "dgraph/ratel:latest"
     ports:
-      - "8112:8000"
+      - "8090:8000"
     container_name: "ratel-dgraph"
+
+networks:
+  DGRAPH_DEV:
+    driver: bridge

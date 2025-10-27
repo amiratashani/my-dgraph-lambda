@@ -1,42 +1,45 @@
-// @ts-ignore
-async function totalBooksResolver({ parent, graphql }) {
-    if (!parent?.id) return 0;
-
-    const query = `
-    query getBooks($id: ID!) {
-      getAuthor(id: $id) {
-        books { id }
-      }
-    }
-  `;
-
-    const result = await graphql(query, { id: parent.id });
-    const books = result?.data?.getAuthor?.books ?? [];
-    return books.length;
+type GraphQLResponse = {
+    data?: Record<string, any>
+    errors?: { message: string }[]
 }
 
+type AuthHeader = {
+    key: string
+    value: string
+}
 
-// @ts-ignore
-async function booksByRatingResolver({ args, graphql }) {
-    console.log("i am in booksByRatingResolver");
-    const minRating = args?.minRating ?? 0;
-
-    const query = `
-    query filterBooks($rating: Float!) {
-      queryBook(filter: { rating: { ge: $rating } }) {
-        id
-        title
-        rating
-      }
+type GraphQLEventWithParent = {
+    parent: Record<string, any> | null
+    args: Record<string, any>
+    graphql: (query: string, vars?: Record<string, any>, authHeader?: AuthHeader) => Promise<GraphQLResponse>
+    dql: {
+        query: (dql: string, vars?: Record<string, any>) => Promise<GraphQLResponse>
+        mutate: (dql: string) => Promise<GraphQLResponse>
     }
-  `;
+    authHeader: AuthHeader
+}
 
-    const result = await graphql(query, { rating: minRating });
-    return result?.data?.queryBook ?? [];
+type Movie = {
+    id: string
+    title: string
+    genre: string
+    createdBy: string,
+    rating: number[]
+}
+
+async function avgRatingResolver(parameter: GraphQLEventWithParent) {
+    let movie: Movie = parameter.parent as Movie
+    console.log(`run avgRatingResolver movie id : ${movie.id}`)
+    console.log(`run avgRatingResolver movie rating: ${movie.rating}`)
+    console.log(`run avgRatingResolver movie key: ${parameter.authHeader.key}`)
+    console.log(`run avgRatingResolver movie value: ${parameter.authHeader.value}`)
+
+
+    if (movie.rating.length == 0) return 0
+    return movie.rating.reduce((sum, num) => sum + num, 0) / movie.rating.length
 }
 
 // @ts-ignore
 self.addGraphQLResolvers({
-    "Author.totalBooks": totalBooksResolver,
-    "Query.booksByRating": booksByRatingResolver,
+    "Movie.avgRating": avgRatingResolver,
 });
